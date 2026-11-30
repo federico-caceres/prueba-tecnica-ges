@@ -15,6 +15,35 @@ npx prisma migrate deploy
 
 El `.env.example` incluye la cadena local de PostgreSQL para el Compose del proyecto. No reemplaces un `.env` local existente sin conservar tus valores.
 
+Para aplicar migraciones antes del primer arranque de la API:
+
+```powershell
+npm ci
+npx prisma migrate deploy
+```
+
+### Iniciar API y base de datos con Compose
+
+Desde `back/`, después de configurar `.env` y aplicar las migraciones:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod -Uri 'http://localhost:3000/health'
+```
+
+Antes de iniciar el servicio API de Compose, detén una instancia de `npm run start:dev` si ya ocupa el puerto 3000. No ejecutes ambas instancias en el mismo puerto; puedes publicar Compose en otro puerto con `API_PORT` y ajustar `BACKEND_URL` del Front.
+
+Compose inicia la API después de que PostgreSQL esté saludable. `DATABASE_URL_DOCKER` usa el servicio `db` como host y `DATABASE_URL` conserva `localhost` para ejecutar la API desde el host. Ambas deben usar las credenciales con las que se inicializó el volumen PostgreSQL; cambiar `POSTGRES_PASSWORD` en `.env` no modifica una contraseña guardada en un volumen existente. Si `.env` ya existía al agregar `DATABASE_URL_DOCKER`, copia la credencial actual de `DATABASE_URL` y cambia solo el host `localhost` por `db`. El healthcheck de la API consulta `/health`, que devuelve estados separados para API y base de datos. Si PostgreSQL deja de responder, `/health` devuelve HTTP 503 y Compose marca la API como `unhealthy`.
+
+Para detener API y DB sin borrar el volumen persistente:
+
+```powershell
+docker compose down
+```
+
+Adminer sigue siendo opcional: `docker compose --profile tools up -d` habilita su servicio.
+
 Para ejecutar la API:
 
 ```powershell
@@ -73,6 +102,7 @@ La API escucha en `http://localhost:3000` por defecto. La documentación interac
 | `GET /categories`, `GET /categories/:categoryCode/subcategories` | Admin y manager |
 | `POST /products`, `PUT /products/:id`, `PATCH /products/:id` | Admin |
 | `GET /products/:id/delete`, `DELETE /products/:id` | Admin; token en el cuerpo |
+| `GET /health` | Público; devuelve estado de API y base de datos |
 
 Todas las peticiones envían el encabezado `X-Jwt-Secret`. La API usa exactamente el valor recibido en esa petición para firmar o verificar el JWT; no sustituye el header por una clave de servidor. Para GET de lectura, el token va en `Authorization: Bearer <accessToken>`. En POST, PUT, PATCH y borrado, va en el campo `token` del JSON.
 

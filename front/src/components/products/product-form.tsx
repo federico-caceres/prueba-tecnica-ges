@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { Category, Product, Subcategory } from "@/lib/api/types";
 import { apiRequest, FrontendApiError } from "@/lib/api/client";
@@ -18,25 +18,45 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
   const [fields, setFields] = useState(() => initial(product)); const [categories, setCategories] = useState<Category[]>([]); const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
   const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
   const [optionsAttempt, setOptionsAttempt] = useState(0);
-  const [optionsError, setOptionsError] = useState(false);
+  const [categoriesError, setCategoriesError] = useState(false);
+  const [subcategoriesError, setSubcategoriesError] = useState(false);
+  const [subcategoriesLoading, setSubcategoriesLoading] = useState(() => Boolean(product?.category.code));
+  const subcategoryRequestId = useRef(0);
   const upcDigits = fields.upcCode.length;
   useEffect(() => {
     let active = true;
-    apiRequest<Category[]>("/api/categories", { accessToken: session?.accessToken }).then(async (data) => {
-      if (active) setOptionsError(false);
+    apiRequest<Category[]>("/api/categories", { accessToken: session?.accessToken }).then((data) => {
       if (!active) return; setCategories(data);
-      if (fields.categoryCode) { const subs = await apiRequest<Subcategory[]>(`/api/categories/${encodeURIComponent(fields.categoryCode)}/subcategories`, { accessToken: session?.accessToken }); if (active) setSubcategories(subs); }
-    }).catch((e: unknown) => { if (!active) return; if (e instanceof FrontendApiError && e.status === 401) { signOut(); router.replace("/login"); } else { setOptionsError(true); setError(e instanceof Error ? e.message : "No se pudieron cargar las clasificaciones."); } }).finally(() => { if (active) setLoading(false); });
+    }).catch((e: unknown) => { if (!active) return; if (e instanceof FrontendApiError && e.status === 401) { signOut(); router.replace("/login"); } else { setCategoriesError(true); setError(e instanceof Error ? e.message : "No se pudieron cargar las categorías."); } }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
+  }, [session?.accessToken, optionsAttempt, router, signOut]);
+  useEffect(() => {
+    const categoryCode = fields.categoryCode;
+    const requestId = ++subcategoryRequestId.current;
+    if (!categoryCode || !session?.accessToken) {
+      return () => { if (subcategoryRequestId.current === requestId) subcategoryRequestId.current += 1; };
+    }
+
+    apiRequest<Subcategory[]>(`/api/categories/${encodeURIComponent(categoryCode)}/subcategories`, { accessToken: session.accessToken })
+      .then((data) => { if (subcategoryRequestId.current === requestId) setSubcategories(data); })
+      .catch((e: unknown) => {
+        if (subcategoryRequestId.current !== requestId) return;
+        if (e instanceof FrontendApiError && e.status === 401) { signOut(); router.replace("/login"); }
+        else { setSubcategoriesError(true); setError(e instanceof Error ? e.message : "No se pudieron cargar las subcategorías."); }
+      })
+      .finally(() => { if (subcategoryRequestId.current === requestId) setSubcategoriesLoading(false); });
+    return () => { if (subcategoryRequestId.current === requestId) subcategoryRequestId.current += 1; };
   }, [session?.accessToken, fields.categoryCode, optionsAttempt, router, signOut]);
-  async function changeCategory(categoryCode: string) {
-    setFields((current) => ({ ...current, categoryCode, subCategoryCode: "" })); setSubcategories([]); setError(""); setOptionsError(false);
-    if (!categoryCode || !session) return;
-    try { setSubcategories(await apiRequest<Subcategory[]>(`/api/categories/${encodeURIComponent(categoryCode)}/subcategories`, { accessToken: session.accessToken })); setOptionsError(false); }
-    catch (e) { setOptionsError(true); setError(e instanceof Error ? e.message : "No se pudieron cargar las subcategorías."); }
+  function changeCategory(categoryCode: string) {
+    subcategoryRequestId.current += 1;
+    setFields((current) => ({ ...current, categoryCode, subCategoryCode: "" }));
+    setSubcategories([]); setSubcategoriesLoading(Boolean(categoryCode)); setSubcategoriesError(false); setError("");
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setSaving(true);
+    if (subcategoriesLoading || subcategoriesError || !subcategories.some((item) => item.code === fields.subCategoryCode && item.categoryCode === fields.categoryCode)) {
+      setError("Selecciona una subcategoría disponible para la categoría elegida."); setSaving(false); return;
+    }
     const toUtc = (value: string) => new Date(`${value}:00Z`).toISOString();
     const dateAdded = toUtc(fields.dateAdded);
     const payload = { upcCode: fields.upcCode.trim(), upcDescription: fields.upcDescription.trim(), categoryCode: fields.categoryCode, subCategoryCode: fields.subCategoryCode, dateAdded, updatedDate: mode === "edit" ? product?.updatedDate ?? dateAdded : new Date().toISOString(), addedBy: mode === "edit" ? product?.addedBy ?? null : session?.email ?? null, modifiedBy: mode === "edit" ? session?.email ?? null : null };
@@ -47,7 +67,7 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
   if (loading) return <p role="status">Cargando clasificaciones…</p>;
   return <form className={styles.form} onSubmit={submit}>
     <h1>{mode === "create" ? "Nuevo producto" : "Editar producto"}</h1>
-    {error ? <Feedback>{error}{optionsError ? <div><button type="button" onClick={() => { setError(""); setLoading(true); setOptionsAttempt(value => value + 1); }}>Reintentar carga de clasificaciones</button></div> : null}</Feedback> : null}
+    {error ? <Feedback>{error}{categoriesError || subcategoriesError ? <div><button type="button" onClick={() => { setError(""); setCategoriesError(false); setSubcategoriesError(false); setLoading(true); setSubcategoriesLoading(Boolean(fields.categoryCode)); setOptionsAttempt(value => value + 1); }}>Reintentar carga de clasificaciones</button></div> : null}</Feedback> : null}
     <div className={styles.field}>
       <div className={styles.fieldHeading}><label htmlFor="product-upc">UPC (12 dígitos)</label><span className={styles.digitCount}>{upcDigits}/12</span></div>
       <input id="product-upc" required inputMode="numeric" pattern="[0-9]{12}" maxLength={12} value={fields.upcCode} onChange={e => setFields({ ...fields, upcCode: e.target.value.replace(/\D/g, "").slice(0, 12) })} aria-describedby="product-upc-progress" />
@@ -56,9 +76,12 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
       </div>
     </div>
     <label>Descripción<input required maxLength={255} value={fields.upcDescription} onChange={e => setFields({ ...fields, upcDescription: e.target.value })} /></label>
-    <label>Categoría<select required value={fields.categoryCode} onChange={e => void changeCategory(e.target.value)}><option value="">Selecciona una categoría</option>{categories.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
-    <label>Subcategoría<select required disabled={!fields.categoryCode} value={fields.subCategoryCode} onChange={e => setFields({ ...fields, subCategoryCode: e.target.value })}><option value="">Selecciona una subcategoría</option>{subcategories.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+    <label>Categoría<select required disabled={loading || categoriesError} value={fields.categoryCode} onChange={e => changeCategory(e.target.value)}><option value="">Selecciona una categoría</option>{categories.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+    <label>Subcategoría<select required disabled={!fields.categoryCode || subcategoriesLoading || subcategoriesError || subcategories.length === 0} value={fields.subCategoryCode} onChange={e => setFields({ ...fields, subCategoryCode: e.target.value })}><option value="">Selecciona una subcategoría</option>{subcategories.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
+      {subcategoriesLoading ? <span role="status">Cargando subcategorías…</span> : null}
+      {!subcategoriesLoading && fields.categoryCode && !subcategoriesError && subcategories.length === 0 ? <span role="status">Esta categoría no tiene subcategorías disponibles.</span> : null}
+    </label>
     <label>Fecha de alta (UTC)<input required type="datetime-local" value={fields.dateAdded} onChange={e => setFields({ ...fields, dateAdded: e.target.value })} /></label>
-    <div className={styles.actions}><button type="submit" disabled={saving}>{saving ? (mode === "edit" ? "Actualizando…" : "Creando…") : mode === "edit" ? "Actualizar productos" : "Crear producto"}</button><button type="button" className={styles.secondary} onClick={() => router.push("/products")}>Cancelar</button></div>
+    <div className={styles.actions}><button type="submit" disabled={saving || loading || categoriesError || subcategoriesLoading || subcategoriesError || !subcategories.some((item) => item.code === fields.subCategoryCode && item.categoryCode === fields.categoryCode)}>{saving ? (mode === "edit" ? "Actualizando…" : "Creando…") : mode === "edit" ? "Actualizar productos" : "Crear producto"}</button><button type="button" className={styles.secondary} onClick={() => router.push("/products")}>Cancelar</button></div>
   </form>;
 }
