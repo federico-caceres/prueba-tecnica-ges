@@ -29,6 +29,20 @@
 .grid dd { margin: 0; color: var(--color-ink); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
 .systemSection { background: #fbfcfd; }
 .monospace { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem !important; }
+@media (min-width: 1000px) {
+  .heading { padding: 1.35rem 2rem; }
+  .heading h1 { margin: .5rem 0 .7rem; font-size: clamp(1.5rem, 2.2vw, 2rem); }
+  .productActions { padding-top: .5rem; }
+  .details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .section { padding: 1.15rem 2rem; }
+  .sectionHeading { margin-bottom: .8rem; }
+  .classificationSection { grid-column: 1; }
+  .auditSection { grid-column: 2; grid-row: 1 / 3; border-left: 1px solid #edf1f3; }
+  .systemSection { grid-column: 1; }
+  .classificationItem { min-height: 82px; padding: .7rem .85rem; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .grid > div { padding: .6rem .8rem; }
+}
 @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .heading { flex-direction: column; gap: 1.1rem; }

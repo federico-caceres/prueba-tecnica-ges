@@ -36,7 +36,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
               {session?.role === "admin" ? "Administrador" : "Manager"}
             </span>
           </div>
-          <Tooltip label="Cerrar sesión">
+          <Tooltip label="Cerrar sesión" placement="bottom">
             <button className={styles.logout} type="button" onClick={handleSignOut} aria-label="Cerrar sesión">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
             </button>

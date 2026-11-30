@@ -27,7 +27,8 @@ export function ProductDetail({ product }: { product: Product }) {
         <div className={styles.productActions}><ProductActions id={product.id} name={product.upcDescription} /></div>
       </header>
 
-      <section className={styles.section} aria-labelledby="classification-heading">
+      <div className={styles.details}>
+      <section className={`${styles.section} ${styles.classificationSection}`} aria-labelledby="classification-heading">
         <div className={styles.sectionHeading}>
           <span className={styles.sectionIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h7v5H4zM15 14h5v5h-5z" /></svg></span>
           <h2 id="classification-heading">Clasificación</h2>
@@ -47,7 +48,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="dates-heading">
+      <section className={`${styles.section} ${styles.auditSection}`} aria-labelledby="dates-heading">
         <div className={styles.sectionHeading}>
           <span className={styles.sectionIcon} aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg></span>
           <h2 id="dates-heading">Fechas y auditoría</h2>
@@ -90,6 +91,7 @@ export function ProductDetail({ product }: { product: Product }) {
           <div><dt>Identificador</dt><dd className={styles.monospace}>{product.id}</dd></div>
         </dl>
       </section>
+      </div>
     </article>
   );
 }
