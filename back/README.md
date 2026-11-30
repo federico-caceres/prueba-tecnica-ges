@@ -4,32 +4,31 @@ API construida con NestJS y TypeScript. PostgreSQL se ejecuta con Docker Compose
 
 ## Preparar el entorno
 
-Desde esta carpeta (`back/`), en PowerShell:
+Desde esta carpeta (`back/`), en una terminal:
 
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```bash
+cp .env.example .env
 docker compose up -d db
 npm ci
+docker compose ps
+```
+
+Espera a que `db` aparezca como `healthy` y aplica las migraciones:
+
+```bash
 npx prisma migrate deploy
 ```
 
-El `.env.example` incluye la cadena local de PostgreSQL para el Compose del proyecto. No reemplaces un `.env` local existente sin conservar tus valores.
-
-Para aplicar migraciones antes del primer arranque de la API:
-
-```powershell
-npm ci
-npx prisma migrate deploy
-```
+La copia de `.env.example` es para la primera instalación; si ya tienes un `.env` configurado, omite `cp` para conservar tus valores.
 
 ### Iniciar API y base de datos con Compose
 
 Desde `back/`, después de configurar `.env` y aplicar las migraciones:
 
-```powershell
+```bash
 docker compose up --build -d
 docker compose ps
-Invoke-RestMethod -Uri 'http://localhost:3000/health'
+curl http://localhost:3000/health
 ```
 
 Antes de iniciar el servicio API de Compose, detén una instancia de `npm run start:dev` si ya ocupa el puerto 3000. No ejecutes ambas instancias en el mismo puerto; puedes publicar Compose en otro puerto con `API_PORT` y ajustar `BACKEND_URL` del Front.
@@ -38,7 +37,7 @@ Compose inicia la API después de que PostgreSQL esté saludable. `DATABASE_URL_
 
 Para detener API y DB sin borrar el volumen persistente:
 
-```powershell
+```bash
 docker compose down
 ```
 
@@ -46,7 +45,7 @@ Adminer sigue siendo opcional: `docker compose --profile tools up -d` habilita s
 
 Para ejecutar la API:
 
-```powershell
+```bash
 npm run start:dev
 ```
 
@@ -56,24 +55,24 @@ La fuente oficial está versionada sin cambios en `data/source/productos.csv`. L
 
 Para corregir e importar de una vez:
 
-```powershell
-npm.cmd run data:sync -- --version v1
+```bash
+npm run data:sync -- --version v1
 ```
 
 El comando imprime en consola el resultado de corrección e importación. Si aparecen pendientes, no conecta ni modifica la base; revisa el informe generado.
 
 Primero genera el informe:
 
-```powershell
-npm.cmd run data:correct -- --version v1
+```bash
+npm run data:correct -- --version v1
 ```
 
 El informe queda en `data/corrections/productos-v1-report.csv`. Si quedan filas pendientes, el comando termina con error y no genera una nueva copia cargable. Las decisiones actuales están en el código y validan los valores de origen antes de aplicarse. El formato de informe se describe en [el contrato de importación](../ia/specs/001-base-catalogo-datos/contracts/importacion-datos.md).
 
 Cuando el informe no tenga pendientes y se haya generado `data/corrected/productos-v1.csv`, carga la versión validada:
 
-```powershell
-npm.cmd run data:import -- --version v1
+```bash
+npm run data:import -- --version v1
 ```
 
 La importación comprueba de nuevo el CSV y el informe antes de conectarse a PostgreSQL. Las escrituras de categorías, subcategorías, productos y cuentas se realizan en una transacción; repetir el mismo archivo alinea los valores por sus claves únicas sin duplicarlos. El resumen distingue registros creados, actualizados y sin cambios.
@@ -82,7 +81,7 @@ La fuente contiene 120 filas. La política aprobada carga 119 productos y consol
 
 ## Cuentas de prueba
 
-La carga inicial y `npm.cmd run db:seed` crean o actualizan por correo estas cuentas, cuyas contraseñas deben poder leerse según la consigna:
+La carga inicial y `npm run db:seed` crean o actualizan por correo estas cuentas, cuyas contraseñas deben poder leerse según la consigna:
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
@@ -104,7 +103,7 @@ La API escucha en `http://localhost:3000` por defecto. La documentación interac
 | `GET /products/:id/delete`, `DELETE /products/:id` | Admin; token en el cuerpo |
 | `GET /health` | Público; devuelve estado de API y base de datos |
 
-Todas las peticiones envían el encabezado `X-Jwt-Secret`. La API usa exactamente el valor recibido en esa petición para firmar o verificar el JWT; no sustituye el header por una clave de servidor. Para GET de lectura, el token va en `Authorization: Bearer <accessToken>`. En POST, PUT, PATCH y borrado, va en el campo `token` del JSON.
+Las peticiones de login y a las rutas protegidas envían el encabezado `X-Jwt-Secret`; `/health` es público. La API usa exactamente el valor recibido en esa petición para firmar o verificar el JWT; no sustituye el header por una clave de servidor. Para GET de lectura, el token va en `Authorization: Bearer <accessToken>`. En POST, PUT, PATCH y borrado, va en el campo `token` del JSON.
 
 El borrado `GET /products/:id/delete` se conserva para la consigna, pero los navegadores no envían cuerpo en GET. Para el Front, usa el alias `DELETE /products/:id`, que acepta el mismo `body.token`.
 
@@ -112,15 +111,14 @@ El borrado `GET /products/:id/delete` se conserva para la consigna, pero los nav
 
 El ejemplo toma `JWT_SECRET` de `.env.example` como secreto de demostración que el cliente envía en `X-Jwt-Secret`. El token no expira según la consigna; `JWT_EXPIRES_IN` no se aplica a este servicio.
 
-```powershell
-$base = 'http://localhost:3000'
-$jwtSecret = 'cambia-este-secreto'
-$username = [uri]::EscapeDataString('admin@prueba.local')
-$password = [uri]::EscapeDataString('Admin123!')
-$loginUri = "$base/auth/login?username=$username&password=$password"
-$login = Invoke-RestMethod -Method Get -Uri $loginUri -Headers @{ 'X-Jwt-Secret' = $jwtSecret }
-$headers = @{ 'X-Jwt-Secret' = $jwtSecret; Authorization = "Bearer $($login.accessToken)" }
-Invoke-RestMethod -Method Get -Uri "$base/products" -Headers $headers
+```bash
+curl -H "X-Jwt-Secret: cambia-este-secreto" "http://localhost:3000/auth/login?username=admin%40prueba.local&password=Admin123%21"
+```
+
+Copia el `accessToken` de la respuesta para consultar productos:
+
+```bash
+curl -H "X-Jwt-Secret: cambia-este-secreto" -H "Authorization: Bearer <accessToken>" http://localhost:3000/products
 ```
 
 Las credenciales viajan en la query del login por compatibilidad con la prueba; no registres la URL ni el encabezado secreto. Las solicitudes inválidas devuelven 400, las no autenticadas 401, las operaciones no permitidas 403, los productos inexistentes 404 y los UPC duplicados 409. Los errores inesperados incluyen detalle técnico saneado.
@@ -129,9 +127,9 @@ Para escenarios detallados de alta, edición, borrado, validaciones y permisos d
 
 ## Validación
 
-```powershell
-npm.cmd test -- --runInBand
-npm.cmd run build
+```bash
+npm test -- --runInBand
+npm run build
 ```
 
 Las pruebas de integración usan PostgreSQL. Inicia el servicio `db` y configura `DATABASE_URL` antes de ejecutarlas.
