@@ -1,18 +1,12 @@
-# Uso de IA y GitHub Spec Kit
+﻿# Uso de IA y GitHub Spec Kit
 
-Esta carpeta registra el uso de inteligencia artificial en la prueba y conserva los documentos de trabajo de SDD.
+Se utilizó OpenAI Codex para revisar la consigna, elaborar especificaciones y planes, implementar incrementos y revisar el proyecto. GitHub Spec Kit proporcionó el flujo de especificación, planificación y desglose de tareas.
 
-## Herramientas
+## Documentación disponible
 
-- OpenAI Codex: apoyo para revisar las indicaciones y preparar la estructura inicial.
-- GitHub Spec Kit: flujo de desarrollo guiado por especificaciones (SDD).
+- [Planes](planes/README.md): índice de los planes generados para cada incremento.
+- [Especificaciones y artefactos](specs/): alcance, decisiones, contratos, planes y tareas organizados por feature.
+- [Prompts](prompts/): carpeta prevista para registrar las instrucciones y extractos relevantes de las conversaciones.
+- [Constitución del proyecto](../.specify/memory/constitution.md): principios y restricciones acordados para el desarrollo.
 
-## Registro
-
-Guardar los prompts y decisiones relevantes en `prompts/`, los planes aceptados en `planes/` y las especificaciones generadas en `specs/`. Registrar qué sugerencias se aceptan, modifican o descartan, y por qué.
-
-## Spec Kit
-
-La infraestructura de Spec Kit está en `.specify/` y sus skills de Codex en `.agents/skills/`, ambas en la raíz del monorepo para que Codex las descubra al abrir el proyecto completo en VS Code. La constitución está en `.specify/memory/constitution.md`.
-
-Invocar las skills desde el chat de Codex, por ejemplo `$speckit-specify` o `$speckit-plan`. Para que los documentos de cada feature queden dentro de esta carpeta, indicar `ia/specs/<nombre-de-feature>` como destino al iniciar esa feature. Después de mover las skills a la raíz, abrir una sesión nueva de Codex para que actualice el índice de skills.
+La documentación de cada incremento reúne los resultados del flujo de GitHub Spec Kit; las decisiones de diseño pueden consultarse en los archivos `research.md` de cada feature.
