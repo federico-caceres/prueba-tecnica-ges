@@ -6,7 +6,9 @@ Monorepo para la prueba técnica de catálogo de productos UPC.
 
 - `back/`: API NestJS y configuración local de PostgreSQL.
 - `front/`: aplicación Next.js.
-- `ia/`: registro del uso de IA y configuración de GitHub Spec Kit.
+- `.agents/skills/`: skills de GitHub Spec Kit para Codex, disponibles desde la raíz del monorepo.
+- `.specify/`: configuración, plantillas, scripts y constitución de GitHub Spec Kit.
+- `ia/`: registro de uso de IA, prompts, planes y especificaciones del proyecto.
 - `tmp/`: archivos temporales con las indicaciones; Git los ignora.
 
 Los proyectos están en etapa de estructura inicial. La base de datos, la carga de datos y las funcionalidades de negocio se prepararán en etapas posteriores.

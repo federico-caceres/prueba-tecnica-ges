@@ -1,6 +1,6 @@
 # Uso de IA y GitHub Spec Kit
 
-Esta carpeta registra el uso de inteligencia artificial en la prueba y contiene la configuración de GitHub Spec Kit.
+Esta carpeta registra el uso de inteligencia artificial en la prueba y conserva los documentos de trabajo de SDD.
 
 ## Herramientas
 
@@ -9,8 +9,10 @@ Esta carpeta registra el uso de inteligencia artificial en la prueba y contiene 
 
 ## Registro
 
-Guardar los prompts y decisiones relevantes en `prompts/` y los planes aceptados en `planes/`. Registrar qué sugerencias se aceptan, modifican o descartan, y por qué. La constitución, el plan de trabajo y las especificaciones se definirán en etapas posteriores.
+Guardar los prompts y decisiones relevantes en `prompts/`, los planes aceptados en `planes/` y las especificaciones generadas en `specs/`. Registrar qué sugerencias se aceptan, modifican o descartan, y por qué.
 
 ## Spec Kit
 
-La infraestructura de Spec Kit está en `.specify/` y sus skills de Codex en `.agents/skills/`. Para trabajar con Spec Kit, ejecutar los comandos desde esta carpeta (`ia/`) para que detecten su configuración. Aún no se ha definido la constitución ni se ha iniciado una feature.
+La infraestructura de Spec Kit está en `.specify/` y sus skills de Codex en `.agents/skills/`, ambas en la raíz del monorepo para que Codex las descubra al abrir el proyecto completo en VS Code. La constitución está en `.specify/memory/constitution.md`.
+
+Invocar las skills desde el chat de Codex, por ejemplo `$speckit-specify` o `$speckit-plan`. Para que los documentos de cada feature queden dentro de esta carpeta, indicar `ia/specs/<nombre-de-feature>` como destino al iniciar esa feature. Después de mover las skills a la raíz, abrir una sesión nueva de Codex para que actualice el índice de skills.
