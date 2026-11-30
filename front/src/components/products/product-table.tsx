@@ -34,18 +34,20 @@ export function ProductTable({ products, page, pageSize, totalPages, total, onPa
           {products.map((product) => (
             <tr key={product.id}>
               <td data-label="UPC">
+                <div className={styles.cellValue}>
                 <span className={styles.upc}>{product.upcCode}</span>
                 {product.upcProvisional ? (
                   <span className={styles.provisional}>Provisional</span>
                 ) : null}
+                </div>
               </td>
               <td data-label="Producto" className={styles.description}>
-                {product.upcDescription}
+                <span className={styles.cellValue}>{product.upcDescription}</span>
               </td>
-              <td data-label="Categoría">{product.category.name}</td>
-              <td data-label="Subcategoría">{product.subcategory.name}</td>
+              <td data-label="Categoría"><span className={styles.cellValue}>{product.category.name}</span></td>
+              <td data-label="Subcategoría"><span className={styles.cellValue}>{product.subcategory.name}</span></td>
               <td data-label="Actualizado en origen" className={styles.date}>
-                {formatUtcDate(product.updatedDate)}
+                <span className={styles.cellValue}>{formatUtcDate(product.updatedDate)}</span>
               </td>
               <td data-label="Acciones" className={styles.actionCell}>
                 <div className={styles.rowActions}>

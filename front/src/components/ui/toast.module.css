@@ -1,5 +1,34 @@
-.toast { position: fixed; z-index: 100; top: 1rem; right: 1rem; display: flex; align-items: center; gap: 1rem; width: min(28rem, calc(100vw - 2rem)); padding: .95rem 1rem; border: 1px solid; border-radius: 12px; background: var(--color-surface); box-shadow: 0 12px 36px rgb(23 43 58 / 18%); }
-.toast button { flex: 0 0 auto; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.4rem; cursor: pointer; }
-.success { border-color: #9acdb8; color: #135d43; }
-.error { border-color: #e3a3a3; color: #8e2020; }
-.info { border-color: #a9bbdb; color: #263c68; }
+﻿.toast {
+  --toast-accent: #087f8c;
+  --toast-tint: #e8f5f5;
+  position: fixed;
+  z-index: 100;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+  width: min(25rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--toast-accent);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgb(23 43 58 / 16%);
+  color: var(--color-ink);
+  animation: enter 180ms ease-out;
+}
+.icon { display: grid; flex: 0 0 36px; height: 36px; place-items: center; border-radius: 10px; background: var(--toast-tint); color: var(--toast-accent); }
+.icon svg, .close svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.content { display: grid; flex: 1; min-width: 0; gap: .25rem; padding-top: .05rem; }
+.content strong { font-size: .88rem; line-height: 1.3; }
+.content span { color: var(--color-muted); font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.close { display: grid; flex: 0 0 32px; width: 32px; height: 32px; margin: -.25rem -.25rem 0 0; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--color-muted); cursor: pointer; }
+.close:hover { background: #f0f4f5; color: var(--color-ink); }
+.close svg { width: 16px; height: 16px; }
+.success { --toast-accent: #13795b; --toast-tint: #e7f5ee; }
+.error { --toast-accent: #b42318; --toast-tint: #fff0ed; }
+.info { --toast-accent: #3467a5; --toast-tint: #edf4fd; }
+@keyframes enter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 560px) { .toast { top: .75rem; right: .75rem; width: calc(100vw - 1.5rem); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

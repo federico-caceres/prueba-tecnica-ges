@@ -195,10 +195,15 @@
 
   .table td {
     display: grid;
-    grid-template-columns: minmax(7rem, 0.7fr) 1fr;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+    line-height: 1.45;
   }
+
+  .table .description { max-width: none; }
+  .table .date { white-space: normal; }
+  .cellValue { min-width: 0; overflow-wrap: anywhere; }
 
   .table td::before {
     content: attr(data-label);
@@ -211,6 +216,7 @@
   .table .actionCell {
     display: flex;
     justify-content: flex-end;
+    padding: .85rem 1rem;
     border-top: 1px solid #edf1f3;
     text-align: right;
   }
@@ -218,6 +224,8 @@
   .table .actionCell::before {
     content: none;
   }
+
+  .rowActions { gap: .5rem; }
 }
 .tableSection { display: grid; gap: 1rem; }
 
