@@ -1,0 +1,2 @@
+sourceRow,sourceId,field,originalValue,correctedValue,status,reason
+2,10,UpcCode,12345,,pending,El UPC requiere decisión aprobada.
