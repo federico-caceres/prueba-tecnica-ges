@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import type { Category, Product, Subcategory } from "@/lib/api/types";
+import type { Category, Product, ProductPage, Subcategory } from "@/lib/api/types";
 import { apiRequest, FrontendApiError } from "@/lib/api/client";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Feedback } from "@/components/ui/feedback";
@@ -22,7 +22,31 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
   const [subcategoriesError, setSubcategoriesError] = useState(false);
   const [subcategoriesLoading, setSubcategoriesLoading] = useState(() => Boolean(product?.category.code));
   const subcategoryRequestId = useRef(0);
+  const upcRequestId = useRef(0);
+  const [upcCheck, setUpcCheck] = useState<{ code: string; status: "checking" | "available" | "duplicate" | "error" } | null>(() => product ? { code: product.upcCode, status: "available" } : null);
   const upcDigits = fields.upcCode.length;
+  async function checkUpc(code: string) {
+    const requestId = ++upcRequestId.current;
+    if (!/^\d{12}$/.test(code)) { setUpcCheck(null); return; }
+    setUpcCheck({ code, status: "checking" });
+    try {
+      let page = 1;
+      let totalPages = 1;
+      let duplicate = false;
+      do {
+        const result = await apiRequest<ProductPage>(`/api/products?page=${page}&pageSize=100`, { accessToken: session?.accessToken });
+        if (upcRequestId.current !== requestId) return;
+        duplicate ||= result.items.some((item) => item.upcCode === code && item.id !== product?.id);
+        totalPages = result.totalPages;
+        page += 1;
+      } while (!duplicate && page <= totalPages);
+      setUpcCheck({ code, status: duplicate ? "duplicate" : "available" });
+    } catch (e) {
+      if (upcRequestId.current !== requestId) return;
+      if (e instanceof FrontendApiError && e.status === 401) { signOut(); router.replace("/login"); }
+      else setUpcCheck({ code, status: "error" });
+    }
+  }
   useEffect(() => {
     let active = true;
     apiRequest<Category[]>("/api/categories", { accessToken: session?.accessToken }).then((data) => {
@@ -54,6 +78,9 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setSaving(true);
+    if (upcCheck?.code !== fields.upcCode || upcCheck.status !== "available") {
+      setError("Verifica que el código UPC esté disponible antes de guardar."); setSaving(false); return;
+    }
     if (subcategoriesLoading || subcategoriesError || !subcategories.some((item) => item.code === fields.subCategoryCode && item.categoryCode === fields.categoryCode)) {
       setError("Selecciona una subcategoría disponible para la categoría elegida."); setSaving(false); return;
     }
@@ -70,9 +97,15 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
     {error ? <Feedback>{error}{categoriesError || subcategoriesError ? <div><button type="button" onClick={() => { setError(""); setCategoriesError(false); setSubcategoriesError(false); setLoading(true); setSubcategoriesLoading(Boolean(fields.categoryCode)); setOptionsAttempt(value => value + 1); }}>Reintentar carga de clasificaciones</button></div> : null}</Feedback> : null}
     <div className={styles.field}>
       <div className={styles.fieldHeading}><label htmlFor="product-upc">UPC (12 dígitos)</label><span className={styles.digitCount}>{upcDigits}/12</span></div>
-      <input id="product-upc" required inputMode="numeric" pattern="[0-9]{12}" maxLength={12} value={fields.upcCode} onChange={e => setFields({ ...fields, upcCode: e.target.value.replace(/\D/g, "").slice(0, 12) })} aria-describedby="product-upc-progress" />
+      <input id="product-upc" required inputMode="numeric" pattern="[0-9]{12}" maxLength={12} value={fields.upcCode} onChange={e => { const code = e.target.value.replace(/\D/g, "").slice(0, 12); setFields(current => ({ ...current, upcCode: code })); void checkUpc(code); }} aria-describedby="product-upc-progress product-upc-status" aria-invalid={upcCheck?.status === "duplicate"} />
       <div className={styles.progressTrack} id="product-upc-progress" role="progressbar" aria-label="Progreso del código UPC" aria-valuemin={0} aria-valuemax={12} aria-valuenow={upcDigits} aria-valuetext={`${upcDigits} de 12 dígitos`}>
         <span className={styles.progressValue} style={{ width: `${(upcDigits / 12) * 100}%` }} />
+      </div>
+      <div id="product-upc-status" role="status" aria-live="polite">
+        {upcCheck?.status === "checking" ? "Comprobando disponibilidad del UPC…" : null}
+        {upcCheck?.status === "available" ? "UPC disponible." : null}
+        {upcCheck?.status === "duplicate" ? "Este UPC ya existe en el catálogo." : null}
+        {upcCheck?.status === "error" ? <>No se pudo comprobar el UPC. <button type="button" onClick={() => void checkUpc(fields.upcCode)}>Reintentar</button></> : null}
       </div>
     </div>
     <label>Descripción<input required maxLength={255} value={fields.upcDescription} onChange={e => setFields({ ...fields, upcDescription: e.target.value })} /></label>
@@ -82,6 +115,6 @@ export function ProductForm({ mode, product }: { mode: "create" | "edit"; produc
       {!subcategoriesLoading && fields.categoryCode && !subcategoriesError && subcategories.length === 0 ? <span role="status">Esta categoría no tiene subcategorías disponibles.</span> : null}
     </label>
     <label>Fecha de alta (UTC)<input required type="datetime-local" value={fields.dateAdded} onChange={e => setFields({ ...fields, dateAdded: e.target.value })} /></label>
-    <div className={styles.actions}><button type="submit" disabled={saving || loading || categoriesError || subcategoriesLoading || subcategoriesError || !subcategories.some((item) => item.code === fields.subCategoryCode && item.categoryCode === fields.categoryCode)}>{saving ? (mode === "edit" ? "Actualizando…" : "Creando…") : mode === "edit" ? "Actualizar productos" : "Crear producto"}</button><button type="button" className={styles.secondary} onClick={() => router.push("/products")}>Cancelar</button></div>
+    <div className={styles.actions}><button type="submit" disabled={saving || loading || categoriesError || subcategoriesLoading || subcategoriesError || upcCheck?.code !== fields.upcCode || upcCheck?.status !== "available" || !subcategories.some((item) => item.code === fields.subCategoryCode && item.categoryCode === fields.categoryCode)}>{saving ? (mode === "edit" ? "Actualizando…" : "Creando…") : mode === "edit" ? "Actualizar productos" : "Crear producto"}</button><button type="button" className={styles.secondary} onClick={() => router.push("/products")}>Cancelar</button></div>
   </form>;
 }
