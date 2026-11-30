@@ -1,0 +1,22 @@
+.actions { display: inline-flex; align-items: center; gap: .2rem; position: relative; }
+.iconButton { display: inline-grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); cursor: pointer; }
+.iconButton:hover { background: #eef8f8; }
+.iconButton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.delete { color: var(--color-danger); }
+.delete:hover { background: var(--color-danger-surface); }
+.error { position: absolute; top: 100%; right: 0; z-index: 2; width: min(18rem, 70vw); padding: .5rem; border-radius: 8px; background: var(--color-danger-surface); color: var(--color-danger); font-size: .8rem; }
+.confirm { position: fixed; inset: 0; width: min(30rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100svh - 2rem); margin: auto; padding: clamp(1.5rem, 5vw, 2.25rem); overflow: auto; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface); color: var(--color-ink); box-shadow: 0 24px 80px rgb(8 25 36 / 30%); text-align: center; }
+.confirm::backdrop { background: rgb(12 24 32 / 68%); backdrop-filter: blur(3px); }
+.modalIcon { display: grid; width: 58px; height: 58px; place-items: center; margin: 0 auto 1rem; border-radius: 50%; background: #fff1ed; color: var(--color-danger); }
+.modalIcon svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.modalEyebrow { margin: 0 0 .55rem; color: var(--color-danger); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.confirm h2 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.7rem); }
+.productName { margin: .75rem 0 0; font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.modalDescription { margin: .65rem 0 1.5rem; color: var(--color-muted); line-height: 1.55; }
+.modalActions { display: flex; justify-content: center; gap: .75rem; }
+.modalActions button { min-height: 48px; padding: .65rem 1rem; border: 1px solid var(--color-border); border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.modalActions button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+.cancelButton { background: var(--color-surface); color: var(--color-ink); }
+.confirmButton { border-color: var(--color-danger) !important; background: var(--color-danger); color: #fff; }
+.modalActions button:disabled { cursor: wait; opacity: .7; }
+@media (max-width: 460px) { .modalActions { flex-direction: column-reverse; } .modalActions button { width: 100%; } }

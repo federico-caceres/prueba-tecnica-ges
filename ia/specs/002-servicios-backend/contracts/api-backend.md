@@ -7,7 +7,7 @@
 - Productos y clasificaciones requieren token válido. Las consultas usan `Authorization: Bearer <accessToken>`; `POST`, `PUT`, `PATCH` y la ruta de borrado usan el campo `token` en el cuerpo JSON.
 - Roles: `admin` puede leer y escribir; `manager` solo puede leer.
 - Las fechas usan UTC ISO 8601. `upcCode` se transporta como texto de 12 dígitos.
-- Listado completo sin filtros ni paginación en esta iteración.
+- Listado paginado: `GET /products` acepta `page` (predeterminado 1) y `pageSize` (predeterminado 5, máximo 100); responde `{ items, page, pageSize, total, totalPages }`.
 - OpenAPI debe reflejar este documento. Publicar la interfaz Swagger en `/docs`.
 
 ## Endpoints
@@ -15,7 +15,7 @@
 | Método y ruta | Entrada | Acceso | Respuesta satisfactoria |
 |---|---|---|---|
 | `GET /auth/login?username=...&password=...` | Query: correo en `username`, contraseña en `password`; header `X-Jwt-Secret` | Público (excepto secreto requerido) | `200 { "accessToken": "<jwt>" }` |
-| `GET /products` | Header `Authorization: Bearer ...` y `X-Jwt-Secret` | admin, manager | `200` y arreglo de productos |
+| `GET /products?page=1&pageSize=5` | Header `Authorization: Bearer ...` y `X-Jwt-Secret`; query opcional | admin, manager | `200 { items, page, pageSize, total, totalPages }`; valores predeterminados page 1 y tamaño 5; tamaño máximo 100 |
 | `GET /products/:id` | UUID persistido en ruta; headers de lectura | admin, manager | `200` y objeto producto; `404` si no existe |
 | `POST /products` | Producto de escritura y `token` en JSON; `X-Jwt-Secret` | admin | `201` y producto creado |
 | `PUT /products/:id` | Producto completo y `token` en JSON; `X-Jwt-Secret` | admin | `200` y producto actualizado |

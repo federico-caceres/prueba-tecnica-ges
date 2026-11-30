@@ -22,9 +22,9 @@ Implementar los servicios HTTP requeridos para HU-02, HU-03 y HU-04 en el backen
 
 **Tipo de proyecto**: API web existente dentro del monorepo.
 
-**Objetivos de rendimiento**: La prueba usa un catálogo pequeño (120 filas de origen; 119 productos según la política de importación existente) y requiere listado completo. No se define SLA ni objetivo de latencia.
+**Objetivos de rendimiento**: La prueba usa un catálogo pequeño (120 filas de origen; 119 productos según la política de importación existente); el listado se recorre mediante páginas para limitar cada respuesta. No se define SLA ni objetivo de latencia.
 
-**Restricciones**: Conservar métodos, rutas, códigos de estado y ubicaciones de token establecidos por la consigna; JWT HS256 sin expiración; el secreto llega en `X-Jwt-Secret` por petición; datos de auditoría enviados por el cliente se preservan; CORS permite cualquier origen; errores inesperados incluyen detalle técnico utilizable, evitando registrar secretos. No ampliar a CRUD de categorías, paginación, búsqueda, usuarios administrables ni extras.
+**Restricciones**: Conservar métodos, rutas, códigos de estado y ubicaciones de token establecidos por la consigna; JWT HS256 sin expiración; el secreto llega en `X-Jwt-Secret` por petición; datos de auditoría enviados por el cliente se preservan; CORS permite cualquier origen; errores inesperados incluyen detalle técnico utilizable, evitando registrar secretos. El listado de productos admite paginación; no ampliar a CRUD de categorías, búsqueda, usuarios administrables ni extras.
 
 **Escala/alcance**: Un catálogo de prueba local con dos cuentas y los datos de origen; cuatro historias HU-02, HU-03 y HU-04 con HU-01 como dependencia.
 

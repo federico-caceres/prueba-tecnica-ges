@@ -92,6 +92,7 @@ Invoke-RestMethod -Method Delete -Uri "$base/products/$($created.id)" -Headers $
 ## 4. Validar rechazos y rol manager
 
 - `GET /products` sin `Authorization`: **401**.
+- `GET /products` autenticado devuelve 5 productos por defecto y metadatos `page`, `pageSize`, `total` y `totalPages`; usar `?page=2&pageSize=5` para la página siguiente. `pageSize` admite hasta 100.
 - Login con contraseña errónea: **401**, con mensaje diferenciado del usuario inexistente.
 - Alta con `upcCode` omitido: **400**, indicando el campo obligatorio.
 - Alta con un UPC que ya exista: **409**, sin alterar el producto existente.

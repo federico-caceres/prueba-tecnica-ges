@@ -133,3 +133,7 @@ US3 consume categorías/subcategorías disponibles vía US2 para validar el form
 - Cada tarea empieza con checkbox, ID secuencial y rutas de archivo; `[P]` aparece solo cuando puede trabajarse en paralelo y `[USn]` en fases de historias.
 - El esquema Prisma existente no requiere migración para esta feature.
 - Las verificaciones independientes están definidas, pero no se agregaron tareas de creación/ejecución de pruebas automatizadas porque el spec no las pidió expresamente.
+
+## Fase 6: Paginación del catálogo
+
+- [X] T017 Añadir `page` y `pageSize` a `GET /products`, con tamaño predeterminado 5, máximo 100 y respuesta con elementos y metadatos de total, mediante `products-read.controller.ts`, `products-read.service.ts` y `prisma-catalog-read.repository.ts`.

@@ -26,6 +26,14 @@ export interface ProductReadView {
   updatedAt: string;
 }
 
+export interface ProductPageReadView {
+  items: ProductReadView[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
 export interface CategoryReadView {
   id: string;
   code: string;
@@ -67,12 +75,23 @@ export function toProductReadView(product: PersistedProduct): ProductReadView {
 export class PrismaCatalogReadRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findProducts(): Promise<ProductReadView[]> {
-    const products = await this.prisma.product.findMany({
-      include: productRelations,
-      orderBy: { description: 'asc' },
-    });
-    return products.map(toProductReadView);
+  async findProducts(page: number, pageSize: number): Promise<ProductPageReadView> {
+    const [products, total] = await Promise.all([
+      this.prisma.product.findMany({
+        include: productRelations,
+        orderBy: [{ description: 'asc' }, { id: 'asc' }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.product.count(),
+    ]);
+    return {
+      items: products.map(toProductReadView),
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+    };
   }
 
   async findProductById(id: string): Promise<ProductReadView | null> {

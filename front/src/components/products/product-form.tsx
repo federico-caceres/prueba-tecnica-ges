@@ -1,0 +1,64 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import type { Category, Product, Subcategory } from "@/lib/api/types";
+import { apiRequest, FrontendApiError } from "@/lib/api/client";
+import { useAuth } from "@/components/auth/auth-provider";
+import { Feedback } from "@/components/ui/feedback";
+import styles from "./product-form.module.css";
+import { useToast } from "@/components/ui/toast";
+
+type Fields = { upcCode: string; upcDescription: string; categoryCode: string; subCategoryCode: string; dateAdded: string };
+const localUtc = (value?: string) => value ? new Date(value).toISOString().slice(0, 16) : new Date().toISOString().slice(0, 16);
+const initial = (product?: Product): Fields => ({ upcCode: product?.upcCode ?? "", upcDescription: product?.upcDescription ?? "", categoryCode: product?.category.code ?? "", subCategoryCode: product?.subcategory.code ?? "", dateAdded: localUtc(product?.dateAdded) });
+
+export function ProductForm({ mode, product }: { mode: "create" | "edit"; product?: Product }) {
+  const { session, signOut } = useAuth(); const router = useRouter();
+  const { showToast } = useToast();
+  const [fields, setFields] = useState(() => initial(product)); const [categories, setCategories] = useState<Category[]>([]); const [subcategories, setSubcategories] = useState<Subcategory[]>([]);
+  const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false);
+  const [optionsAttempt, setOptionsAttempt] = useState(0);
+  const [optionsError, setOptionsError] = useState(false);
+  const upcDigits = fields.upcCode.length;
+  useEffect(() => {
+    let active = true;
+    apiRequest<Category[]>("/api/categories", { accessToken: session?.accessToken }).then(async (data) => {
+      if (active) setOptionsError(false);
+      if (!active) return; setCategories(data);
+      if (fields.categoryCode) { const subs = await apiRequest<Subcategory[]>(`/api/categories/${encodeURIComponent(fields.categoryCode)}/subcategories`, { accessToken: session?.accessToken }); if (active) setSubcategories(subs); }
+    }).catch((e: unknown) => { if (!active) return; if (e instanceof FrontendApiError && e.status === 401) { signOut(); router.replace("/login"); } else { setOptionsError(true); setError(e instanceof Error ? e.message : "No se pudieron cargar las clasificaciones."); } }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [session?.accessToken, fields.categoryCode, optionsAttempt, router, signOut]);
+  async function changeCategory(categoryCode: string) {
+    setFields((current) => ({ ...current, categoryCode, subCategoryCode: "" })); setSubcategories([]); setError(""); setOptionsError(false);
+    if (!categoryCode || !session) return;
+    try { setSubcategories(await apiRequest<Subcategory[]>(`/api/categories/${encodeURIComponent(categoryCode)}/subcategories`, { accessToken: session.accessToken })); setOptionsError(false); }
+    catch (e) { setOptionsError(true); setError(e instanceof Error ? e.message : "No se pudieron cargar las subcategorías."); }
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setSaving(true);
+    const toUtc = (value: string) => new Date(`${value}:00Z`).toISOString();
+    const dateAdded = toUtc(fields.dateAdded);
+    const payload = { upcCode: fields.upcCode.trim(), upcDescription: fields.upcDescription.trim(), categoryCode: fields.categoryCode, subCategoryCode: fields.subCategoryCode, dateAdded, updatedDate: mode === "edit" ? product?.updatedDate ?? dateAdded : new Date().toISOString(), addedBy: mode === "edit" ? product?.addedBy ?? null : session?.email ?? null, modifiedBy: mode === "edit" ? session?.email ?? null : null };
+    try { await apiRequest(mode === "create" ? "/api/products" : `/api/products/${encodeURIComponent(product!.id)}`, { method: mode === "create" ? "POST" : "PUT", accessToken: session?.accessToken, body: payload }); showToast("success", mode === "create" ? "Producto creado correctamente." : "Producto actualizado correctamente."); router.push("/products"); router.refresh(); }
+    catch (e) { const message = e instanceof FrontendApiError && e.status === 403 ? "Tu sesión no tiene permiso para realizar este cambio." : e instanceof Error ? e.message : "No se pudo guardar el producto."; setError(message); showToast("error", message); if (e instanceof FrontendApiError && e.status === 401) { signOut(); router.replace("/login"); } }
+    finally { setSaving(false); }
+  }
+  if (loading) return <p role="status">Cargando clasificaciones…</p>;
+  return <form className={styles.form} onSubmit={submit}>
+    <h1>{mode === "create" ? "Nuevo producto" : "Editar producto"}</h1>
+    {error ? <Feedback>{error}{optionsError ? <div><button type="button" onClick={() => { setError(""); setLoading(true); setOptionsAttempt(value => value + 1); }}>Reintentar carga de clasificaciones</button></div> : null}</Feedback> : null}
+    <div className={styles.field}>
+      <div className={styles.fieldHeading}><label htmlFor="product-upc">UPC (12 dígitos)</label><span className={styles.digitCount}>{upcDigits}/12</span></div>
+      <input id="product-upc" required inputMode="numeric" pattern="[0-9]{12}" maxLength={12} value={fields.upcCode} onChange={e => setFields({ ...fields, upcCode: e.target.value.replace(/\D/g, "").slice(0, 12) })} aria-describedby="product-upc-progress" />
+      <div className={styles.progressTrack} id="product-upc-progress" role="progressbar" aria-label="Progreso del código UPC" aria-valuemin={0} aria-valuemax={12} aria-valuenow={upcDigits} aria-valuetext={`${upcDigits} de 12 dígitos`}>
+        <span className={styles.progressValue} style={{ width: `${(upcDigits / 12) * 100}%` }} />
+      </div>
+    </div>
+    <label>Descripción<input required maxLength={255} value={fields.upcDescription} onChange={e => setFields({ ...fields, upcDescription: e.target.value })} /></label>
+    <label>Categoría<select required value={fields.categoryCode} onChange={e => void changeCategory(e.target.value)}><option value="">Selecciona una categoría</option>{categories.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+    <label>Subcategoría<select required disabled={!fields.categoryCode} value={fields.subCategoryCode} onChange={e => setFields({ ...fields, subCategoryCode: e.target.value })}><option value="">Selecciona una subcategoría</option>{subcategories.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>
+    <label>Fecha de alta (UTC)<input required type="datetime-local" value={fields.dateAdded} onChange={e => setFields({ ...fields, dateAdded: e.target.value })} /></label>
+    <div className={styles.actions}><button type="submit" disabled={saving}>{saving ? (mode === "edit" ? "Actualizando…" : "Creando…") : mode === "edit" ? "Actualizar productos" : "Crear producto"}</button><button type="button" className={styles.secondary} onClick={() => router.push("/products")}>Cancelar</button></div>
+  </form>;
+}

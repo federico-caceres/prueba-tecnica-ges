@@ -1,0 +1,18 @@
+.form { display: grid; gap: 1rem; max-width: 720px; margin: 0 auto; padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--color-border, #d8dce5); border-radius: 16px; background: var(--color-surface, #fff); }
+.form h1 { margin: 0 0 .5rem; }
+.form label { display: grid; gap: .4rem; font-weight: 600; }
+.field { display: grid; gap: .45rem; }
+.fieldHeading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.fieldHeading label { display: block; }
+.digitCount { padding: .2rem .55rem; border: 1px solid #c8d9dc; border-radius: 999px; background: #f0f7f7; color: #24646b; font-size: .78rem; font-variant-numeric: tabular-nums; font-weight: 750; }
+.progressTrack { height: 5px; overflow: hidden; border-radius: 999px; background: #e3eaec; }
+.progressValue { display: block; height: 100%; border-radius: inherit; background: var(--color-primary, #087f8c); transition: width 140ms ease; }
+.form input, .form select { width: 100%; min-height: 44px; padding: .65rem .75rem; border: 1px solid #aeb5c2; border-radius: 8px; font: inherit; }
+.form input:focus-visible, .form select:focus-visible, .form button:focus-visible { outline: 3px solid #4778df; outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .5rem; }
+.actions button { min-height: 44px; padding: .65rem 1rem; border: 0; border-radius: 8px; background: var(--color-primary); color: white; font: inherit; font-weight: 700; cursor: pointer; transition: background 140ms ease, transform 140ms ease; }
+.actions button:hover:not(:disabled) { background: var(--color-primary-hover); transform: translateY(-1px); }
+.actions button:disabled { opacity: .65; cursor: wait; }
+.actions .secondary { border: 1px solid var(--color-border); background: #f3f5f7; color: var(--color-ink); }
+.actions .secondary:hover:not(:disabled) { background: #e6eaee; }
+@media (max-width: 520px) { .actions { display: grid; } }

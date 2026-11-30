@@ -37,7 +37,7 @@ Como administrador o manager autenticado, quiero consultar los productos, su det
 
 **Escenarios de aceptación**:
 
-1. **Dado** un admin o manager autenticado, **cuando** solicita `GET /products`, **entonces** recibe todos los productos con UPC, descripción, categoría, subcategoría, fechas y auditoría de origen.
+1. **Dado** un admin o manager autenticado, **cuando** solicita `GET /products`, **entonces** recibe una página de productos (5 por defecto) con UPC, descripción, categoría, subcategoría, fechas y auditoría de origen, más los metadatos de paginación.
 2. **Dado** un producto existente, **cuando** solicita `GET /products/:id`, **entonces** recibe toda la información del producto y su clasificación.
 3. **Dado** un identificador inexistente, **cuando** consulta el detalle, **entonces** recibe 404 con un mensaje claro.
 4. **Dado** un usuario autenticado, **cuando** consulta `GET /categories` o `GET /categories/:categoryCode/subcategories`, **entonces** recibe las categorías o las subcategorías correspondientes a la categoría indicada.
@@ -100,7 +100,7 @@ Como manager, quiero consultar el catálogo sin poder modificarlo para revisar l
 - **FR-001**: La API debe aceptar el inicio de sesión en `GET /auth/login` con `username` y `password` como parámetros de consulta y `X-Jwt-Secret` como encabezado, y devolver un objeto con `accessToken` cuando las credenciales coincidan.
 - **FR-002**: El token debe ser JWT firmado con HS256, incluir el rol (`admin` o `manager`), no expirar durante esta prueba y validarse usando el secreto recibido en cada petición mediante `X-Jwt-Secret`.
 - **FR-003**: La API debe responder 401 ante credenciales incorrectas o ante ausencia o invalidez de autenticación en los servicios protegidos; el mensaje de login debe distinguir usuario inexistente de contraseña incorrecta.
-- **FR-004**: La API debe permitir a admin y manager consultar el listado y detalle de productos en `GET /products` y `GET /products/:id`, y responder 404 cuando el producto solicitado no exista.
+- **FR-004**: La API debe permitir a admin y manager consultar el listado paginado y detalle de productos en `GET /products` y `GET /products/:id`; el listado admite `page` y `pageSize` (predeterminados 1 y 5, tamaño máximo 100) y responde 404 cuando el producto solicitado no exista.
 - **FR-005**: La lista de productos debe incluir `upcCode`, `upcDescription`, categoría, subcategoría, `dateAdded`, `updatedDate`, `addedBy` y `modifiedBy`; fechas de API en UTC ISO 8601 y UPC representado como 12 dígitos.
 - **FR-006**: La API debe permitir a admin y manager consultar las categorías en `GET /categories` y las subcategorías de una categoría en `GET /categories/:categoryCode/subcategories`.
 - **FR-007**: La API debe permitir a admin crear productos en `POST /products` y editar en `PUT` o `PATCH /products/:id`, requiriendo `upcCode`, `categoryCode` y `subCategoryCode` y validando que la subcategoría pertenezca a la categoría indicada.

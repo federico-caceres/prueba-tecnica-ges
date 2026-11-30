@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   PrismaCatalogReadRepository,
+  ProductPageReadView,
   ProductReadView,
 } from '../infrastructure/prisma-catalog-read.repository';
 
@@ -8,8 +9,8 @@ import {
 export class ProductsReadService {
   constructor(private readonly catalog: PrismaCatalogReadRepository) {}
 
-  list(): Promise<ProductReadView[]> {
-    return this.catalog.findProducts();
+  list(page = 1, pageSize = 5): Promise<ProductPageReadView> {
+    return this.catalog.findProducts(page, pageSize);
   }
 
   async getById(id: string): Promise<ProductReadView> {

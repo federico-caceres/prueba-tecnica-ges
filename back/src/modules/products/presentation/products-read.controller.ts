@@ -1,15 +1,19 @@
 import {
   Controller,
+  BadRequestException,
   Get,
   Param,
   ParseUUIDPipe,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiOperation,
+  ApiBadRequestResponse,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
+  ApiQuery,
   ApiSecurity,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -31,11 +35,25 @@ export class ProductsReadController {
   @Get()
   @Roles(UserRole.admin, UserRole.manager)
   @ApiOperation({ summary: 'Lista productos para admin y manager.' })
-  @ApiOkResponse({ description: 'Listado completo de productos.' })
+  @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
+  @ApiQuery({ name: 'pageSize', required: false, type: Number, example: 5, maximum: 100 })
+  @ApiOkResponse({ description: 'Página de productos y metadatos de paginación.' })
+  @ApiBadRequestResponse({ description: 'Parámetros de paginación inválidos.' })
   @ApiUnauthorizedResponse({ description: 'Falta o no es válido el token.' })
   @ApiForbiddenResponse({ description: 'El rol no permite consultar productos.' })
-  list() {
-    return this.products.list();
+  list(@Query('page') pageParam?: string, @Query('pageSize') pageSizeParam?: string) {
+    const page = this.parsePositiveInteger(pageParam, 1, 'page');
+    const pageSize = this.parsePositiveInteger(pageSizeParam, 5, 'pageSize');
+    if (pageSize > 100) throw new BadRequestException('pageSize no puede ser mayor que 100.');
+    return this.products.list(page, pageSize);
+  }
+
+  private parsePositiveInteger(value: string | undefined, fallback: number, field: string): number {
+    if (value === undefined) return fallback;
+    if (!/^\d+$/.test(value)) throw new BadRequestException(`${field} debe ser un entero positivo.`);
+    const parsed = Number(value);
+    if (!Number.isSafeInteger(parsed) || parsed < 1) throw new BadRequestException(`${field} debe ser un entero positivo.`);
+    return parsed;
   }
 
   @Get(':id')

@@ -1,0 +1,40 @@
+.card { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--shadow-card); }
+.topline { display: flex; align-items: center; padding: .9rem clamp(1rem, 3vw, 1.75rem); border-bottom: 1px solid var(--color-border); }
+.backLink { display: inline-flex; align-items: center; gap: .45rem; color: var(--color-primary); font-size: .86rem; font-weight: 700; text-decoration: none; }
+.backLink svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.backLink:hover { color: var(--color-primary-hover); text-decoration: underline; text-underline-offset: 3px; }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; padding: clamp(1.5rem, 5vw, 2.75rem); background: linear-gradient(120deg, #eaf6f5 0%, #f6fafb 52%, #fff 100%); }
+.identity { min-width: 0; }
+.eyebrow { color: var(--color-primary); font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
+.heading h1 { max-width: 56rem; margin: .75rem 0 1rem; font-size: clamp(1.65rem, 4vw, 2.5rem); letter-spacing: -.04em; line-height: 1.12; overflow-wrap: anywhere; }
+.identityMeta { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.upcLabel { color: var(--color-muted); font-size: .74rem; font-weight: 750; letter-spacing: .08em; }
+.upc { margin: 0; padding: .4rem .65rem; border: 1px solid #d7e5e7; border-radius: 8px; background: rgb(255 255 255 / 78%); color: var(--color-ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95rem; font-weight: 750; letter-spacing: .04em; }
+.provisional { padding: .32rem .65rem; border: 1px solid #f0d993; border-radius: 999px; background: #fff5d6; color: #785500; font-size: .74rem; font-weight: 750; }
+.productActions { flex: 0 0 auto; padding-top: 1.2rem; }
+.section { padding: clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 5vw, 2.75rem); border-top: 1px solid #edf1f3; }
+.sectionHeading { display: flex; align-items: center; gap: .7rem; margin-bottom: 1.15rem; }
+.sectionHeading h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.015em; }
+.sectionIcon { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #eaf5f4; color: var(--color-primary); }
+.sectionIcon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.classificationPath { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem; }
+.classificationItem { display: grid; min-height: 112px; align-content: center; gap: .35rem; padding: 1rem 1.1rem; border: 1px solid var(--color-border); border-radius: 14px; background: #fff; }
+.classificationLabel { color: var(--color-muted); font-size: .76rem; font-weight: 700; }
+.classificationItem strong { color: var(--color-ink); font-size: 1rem; overflow-wrap: anywhere; }
+.code { color: var(--color-primary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .76rem; font-weight: 650; }
+.pathArrow { width: 21px; height: 21px; fill: none; stroke: #91a7aa; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin: 0; }
+.grid > div { min-width: 0; padding: .85rem 1rem; border-radius: 10px; background: #f7f9fa; }
+.grid dt { margin-bottom: .35rem; color: var(--color-muted); font-size: .76rem; font-weight: 650; }
+.grid dd { margin: 0; color: var(--color-ink); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.systemSection { background: #fbfcfd; }
+.monospace { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem !important; }
+@media (max-width: 760px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .heading { flex-direction: column; gap: 1.1rem; }
+  .productActions { padding-top: 0; }
+  .classificationPath { grid-template-columns: 1fr; gap: .55rem; }
+  .classificationItem { min-height: 92px; }
+  .pathArrow { justify-self: center; transform: rotate(90deg); }
+  .grid { grid-template-columns: 1fr; gap: .65rem; }
+}
