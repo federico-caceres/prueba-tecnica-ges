@@ -7,7 +7,7 @@ API construida con NestJS y TypeScript. PostgreSQL se ejecuta con Docker Compose
 Desde esta carpeta (`back/`), en PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d db
 npm ci
 npx prisma migrate deploy
@@ -61,6 +61,41 @@ La carga inicial y `npm.cmd run db:seed` crean o actualizan por correo estas cue
 | `manager@prueba.local` | `Manager123!` | `manager` |
 
 La contraseña legible es una excepción específica de la prueba; no debe trasladarse a un sistema real.
+
+## Servicios HTTP
+
+La API escucha en `http://localhost:3000` por defecto. La documentación interactiva de rutas, parámetros, encabezados, cuerpos y respuestas está en [Swagger](http://localhost:3000/docs) (`/docs`).
+
+| Método y ruta | Acceso |
+|---|---|
+| `GET /auth/login?username=...&password=...` | Login; requiere `X-Jwt-Secret` |
+| `GET /products`, `GET /products/:id` | Admin y manager |
+| `GET /categories`, `GET /categories/:categoryCode/subcategories` | Admin y manager |
+| `POST /products`, `PUT /products/:id`, `PATCH /products/:id` | Admin |
+| `GET /products/:id/delete`, `DELETE /products/:id` | Admin; token en el cuerpo |
+
+Todas las peticiones envían el encabezado `X-Jwt-Secret`. La API usa exactamente el valor recibido en esa petición para firmar o verificar el JWT; no sustituye el header por una clave de servidor. Para GET de lectura, el token va en `Authorization: Bearer <accessToken>`. En POST, PUT, PATCH y borrado, va en el campo `token` del JSON.
+
+El borrado `GET /products/:id/delete` se conserva para la consigna, pero los navegadores no envían cuerpo en GET. Para el Front, usa el alias `DELETE /products/:id`, que acepta el mismo `body.token`.
+
+### Ejemplo de login y consulta
+
+El ejemplo toma `JWT_SECRET` de `.env.example` como secreto de demostración que el cliente envía en `X-Jwt-Secret`. El token no expira según la consigna; `JWT_EXPIRES_IN` no se aplica a este servicio.
+
+```powershell
+$base = 'http://localhost:3000'
+$jwtSecret = 'cambia-este-secreto'
+$username = [uri]::EscapeDataString('admin@prueba.local')
+$password = [uri]::EscapeDataString('Admin123!')
+$loginUri = "$base/auth/login?username=$username&password=$password"
+$login = Invoke-RestMethod -Method Get -Uri $loginUri -Headers @{ 'X-Jwt-Secret' = $jwtSecret }
+$headers = @{ 'X-Jwt-Secret' = $jwtSecret; Authorization = "Bearer $($login.accessToken)" }
+Invoke-RestMethod -Method Get -Uri "$base/products" -Headers $headers
+```
+
+Las credenciales viajan en la query del login por compatibilidad con la prueba; no registres la URL ni el encabezado secreto. Las solicitudes inválidas devuelven 400, las no autenticadas 401, las operaciones no permitidas 403, los productos inexistentes 404 y los UPC duplicados 409. Los errores inesperados incluyen detalle técnico saneado.
+
+Para escenarios detallados de alta, edición, borrado, validaciones y permisos de manager, sigue el [quickstart de servicios backend](../ia/specs/002-servicios-backend/quickstart.md).
 
 ## Validación
 
