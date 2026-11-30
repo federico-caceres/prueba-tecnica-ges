@@ -1,13 +1,17 @@
 # Indicaciones temporales de la prueba; nunca versionar.
 /tmp/
+/back/data/corrected/
+/back/data/corrections/
 
 # Dependencias y compilados
 node_modules/
 dist/
+build/
 .next/
 coverage/
 *.tsbuildinfo
 .turbo/
+*.log
 
 # Configuración local
 .env

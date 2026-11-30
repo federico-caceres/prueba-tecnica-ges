@@ -11,7 +11,7 @@ Monorepo para la prueba técnica de catálogo de productos UPC.
 - `ia/`: registro de uso de IA, prompts, planes y especificaciones del proyecto.
 - `tmp/`: archivos temporales con las indicaciones; Git los ignora.
 
-Los proyectos están en etapa de estructura inicial. La base de datos, la carga de datos y las funcionalidades de negocio se prepararán en etapas posteriores.
+El esquema inicial de la base de datos y la carga del catálogo están implementados en el backend. Las funcionalidades de negocio se desarrollarán en las siguientes etapas.
 
 ## Requisitos
 
@@ -45,4 +45,23 @@ docker compose up -d
 ```
 
 Adminer es opcional: `docker compose --profile tools up -d` y abrir `http://localhost:8080`.
+
+### Migraciones e importación inicial
+
+Desde `back/`, preparar el archivo de entorno, iniciar PostgreSQL y aplicar las migraciones versionadas:
+
+```bash
+cp .env.example .env
+docker compose up -d db
+npm install
+npx prisma migrate deploy
+```
+
+Para corregir e importar el catálogo en un solo comando:
+
+```bash
+npm run data:sync -- --version v1
+```
+
+El comando muestra en consola el resumen de corrección e importación. Los archivos generados quedan en `back/data/corrected/` y `back/data/corrections/` y no se versionan. Consulta [la guía del backend](back/README.md) para ejecutar cada etapa por separado.
 
