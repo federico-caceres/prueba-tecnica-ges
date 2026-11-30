@@ -1,0 +1,21 @@
+# Indicaciones temporales de la prueba; nunca versionar.
+/tmp/
+
+# Dependencias y compilados
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# Configuración local
+.env
+.env.*
+!.env.example
+
+# Sistema operativo y editor
+.DS_Store
+Thumbs.db
+.vscode/
+
