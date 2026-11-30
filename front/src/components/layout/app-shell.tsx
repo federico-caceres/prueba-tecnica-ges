@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 import styles from "./app-shell.module.css";
@@ -18,8 +19,9 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
+        <div className={styles.headerInner}>
         <Link className={styles.brand} href="/products" aria-label="Catálogo UPC, inicio">
-          <span className={styles.brandMark}>U</span>
+          <Image className={styles.brandMark} src="/logo-gobierno.webp" alt="" width={42} height={42} />
           <span>Catálogo UPC</span>
         </Link>
 
@@ -41,6 +43,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
             </button>
           </Tooltip>
+        </div>
         </div>
       </header>
       <main className={styles.content}>{children}</main>

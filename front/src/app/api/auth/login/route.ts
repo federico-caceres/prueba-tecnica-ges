@@ -52,8 +52,13 @@ export async function POST(request: Request) {
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     if (error instanceof BackendApiError && error.status === 401) {
+      const message = error.message === "El usuario no existe."
+        ? "No encontramos una cuenta con ese correo electrónico."
+        : error.message === "La contraseña es incorrecta."
+          ? "La contraseña es incorrecta. Revísala e inténtalo de nuevo."
+          : "No se pudo iniciar sesión. Verifica tus datos e inténtalo de nuevo.";
       return NextResponse.json(
-        { message: "El usuario o la contraseña no son correctos." },
+        { message },
         { status: 401 },
       );
     }

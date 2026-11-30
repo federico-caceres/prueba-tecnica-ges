@@ -30,6 +30,10 @@ npm run dev -- --port 3001
 
 Frontend: http://localhost:3001. La URL del servicio backend se configura en `BACKEND_URL`.
 
+## Instalar como aplicación
+
+En un navegador compatible, abre el login y selecciona **Instalar aplicación** cuando aparezca la opción. En iPhone o iPad, abre el sitio en Safari y utiliza **Compartir → Agregar a pantalla de inicio**. La instalación requiere HTTPS, salvo al usar `localhost`; el catálogo necesita conexión a la API para funcionar.
+
 ## Cuentas de demostración
 
 Usa las cuentas admin y manager creadas por la carga inicial. Sus credenciales de demostración están en el [README principal](../README.md#3-iniciar-el-front) y en la [guía del backend](../back/README.md#cuentas-de-prueba).

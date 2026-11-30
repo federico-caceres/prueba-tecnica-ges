@@ -8,8 +8,15 @@
 }
 
 .intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: var(--space-6);
 }
+
+.logo { display: block; flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+.brand { margin: 0; color: var(--color-primary); font-size: .75rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
 
 .intro h1 {
   margin: var(--space-3) 0 var(--space-2);
@@ -21,6 +28,8 @@
   display: grid;
   gap: var(--space-4);
 }
+
+.loginError { margin-top: var(--space-4); line-height: 1.45; font-size: .9rem; }
 
 .field {
   display: grid;
