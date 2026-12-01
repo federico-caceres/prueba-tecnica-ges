@@ -51,7 +51,10 @@ Desde `front/`:
 ```bash
 npm run lint
 npm run build
+npm test
 npm run test:utc
 ```
 
 Consulta [la guía de aceptación y configuración](../ia/specs/003-frontend-catalogo/quickstart.md) para los recorridos manuales.
+
+`npm test` ejecuta pruebas de componentes con Vitest: login, permisos, creación y edición de productos, UPC duplicado y selección dependiente. GitHub Actions ejecuta estas comprobaciones y las del backend en cada push y pull request.
