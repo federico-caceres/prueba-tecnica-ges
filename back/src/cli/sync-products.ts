@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { correctProducts, importProducts } from './product-data-pipeline';
+import { syncProducts } from './product-data-pipeline';
 
 function option(name: string, fallback: string): string {
   const index = process.argv.indexOf(name);
@@ -13,22 +13,9 @@ async function main(): Promise<void> {
   const input = process.argv.includes('--input')
     ? option('--input', '')
     : undefined;
-  const correction = await correctProducts({ version, input });
-  if (!correction.loadable) {
-    process.stdout.write(
-      `${JSON.stringify({ correction, import: null }, null, 2)}\n`,
-    );
-    process.exitCode = 1;
-    return;
-  }
-  const imported = await importProducts({
-    version,
-    corrected: correction.correctedCsv!,
-    report: correction.report,
-  });
-  process.stdout.write(
-    `${JSON.stringify({ correction, import: imported }, null, 2)}\n`,
-  );
+  const result = await syncProducts({ version, input });
+  process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  if (result.correction && !result.correction.loadable) process.exitCode = 1;
 }
 
 main().catch((error: unknown) => {

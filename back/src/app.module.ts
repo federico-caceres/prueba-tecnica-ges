@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProductsModule } from './modules/products/products.module';
+import { CatalogImportModule } from './modules/catalog/catalog-import.module';
 import { PrismaModule } from './shared/database/prisma.module';
 import { ApiExceptionFilter } from './shared/http/api-exception.filter';
 
@@ -14,6 +15,7 @@ import { ApiExceptionFilter } from './shared/http/api-exception.filter';
     PrismaModule,
     AuthModule,
     ProductsModule,
+    CatalogImportModule,
   ],
   controllers: [AppController],
   providers: [

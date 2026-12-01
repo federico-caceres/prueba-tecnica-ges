@@ -31,6 +31,10 @@ npm run data:sync -- --version v1
 
 La carga corrige los casos identificados en el archivo fuente, importa el catálogo y prepara las dos cuentas de prueba. Muestra un resumen de categorías, subcategorías y productos; se puede repetir sin duplicar la información. Los informes se generan en `back/data/corrections/` y el CSV corregido en `back/data/corrected/`.
 
+### Alternativa: cargar un CSV desde Swagger o Postman
+
+Con la API iniciada, abre http://localhost:3000/docs y usa `POST /load`. Adjunta el archivo en el campo `file` como `multipart/form-data`; puedes indicar `version` como parámetro opcional (por defecto `v1`). El endpoint devuelve el resultado JSON de la corrección e importación. También puedes hacer lo mismo desde Postman con método `POST`, URL `http://localhost:3000/load` y en **Body → form-data** agregar una fila llamada `file` de tipo **File**. No configures autenticación. El archivo debe respetar las columnas y reglas del catálogo descritas en la [guía del backend](back/README.md#corregir-y-cargar-el-catálogo); se conserva el informe de corrección en `back/data/corrections/` y el CSV corregido en `back/data/corrected/`.
+
 El CSV original está en `back/data/source/productos.csv`. Contiene 120 filas: una fila duplicada idéntica se consolida y se cargan 119 productos. Tres UPC se marcan como provisionales porque sus valores originales están en conflicto o perdieron precisión. Consulta las reglas y el proceso en la [guía del backend](back/README.md#corregir-y-cargar-el-catálogo).
 
 ## 2. Iniciar la API

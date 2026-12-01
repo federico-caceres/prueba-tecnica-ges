@@ -61,6 +61,8 @@ npm run data:sync -- --version v1
 
 El comando imprime en consola el resultado de corrección e importación. Si aparecen pendientes, no conecta ni modifica la base; revisa el informe generado.
 
+El mismo flujo está disponible como `CatalogDataImportService` dentro de NestJS. Su método `synchronize({ version, input? })` devuelve `{ correction, import }`; si hay filas pendientes, `import` es `null` y no se conecta ni modifica la base. También expone `correct(...)` e `import(...)` para ejecutar cada etapa por separado. El comando `data:sync` usa este servicio y serializa su resultado como JSON.
+
 Primero genera el informe:
 
 ```bash

@@ -1,81 +1,37 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { NestFactory } from '@nestjs/core';
 import { PrismaClient } from '@prisma/client';
-import { ImportCatalogUseCase } from '../modules/catalog/application/import-catalog.use-case';
-import { PrismaCatalogRepository } from '../modules/catalog/infrastructure/prisma-catalog.repository';
-import { CatalogImportValidator } from '../modules/catalog/import/catalog-import.validator';
-import { createApprovedCorrections } from '../modules/catalog/import/approved-corrections';
-import { CsvCorrectionService } from '../modules/catalog/import/csv-correction.service';
+import { AppModule } from '../app.module';
+import { PrismaService } from '../shared/database/prisma.service';
+import {
+  CatalogDataImportOptions,
+  CatalogDataImportService,
+} from '../modules/catalog/application/catalog-data-import.service';
 
-export interface PipelineOptions {
-  version: string;
-  input?: string;
-  corrected?: string;
-  report?: string;
-}
+export type PipelineOptions = CatalogDataImportOptions;
 
-export function validateVersion(version: string): void {
-  if (!/^[a-zA-Z0-9._-]+$/.test(version)) {
-    throw new Error(
-      'La versión solo puede contener letras, números, punto, guion y guion bajo.',
-    );
-  }
-}
-
-export async function correctProducts(options: PipelineOptions) {
-  validateVersion(options.version);
-  const inputPath = resolve(options.input ?? 'data/source/productos.csv');
-  const correctedPath = resolve(
-    options.corrected ?? `data/corrected/productos-${options.version}.csv`,
-  );
-  const reportPath = resolve(
-    options.report ??
-      `data/corrections/productos-${options.version}-report.csv`,
-  );
-  const source = await readFile(inputPath, 'utf8');
-  const service = new CsvCorrectionService();
-  const result = service.prepare(source, createApprovedCorrections(source));
-  await mkdir(resolve('data/corrections'), { recursive: true });
-  await mkdir(resolve('data/corrected'), { recursive: true });
-  await writeFile(reportPath, service.toReportCsv(result.report), 'utf8');
-  if (result.loadable)
-    await writeFile(correctedPath, service.toCsv(result.records), 'utf8');
-  return {
-    version: options.version,
-    sourceRows: result.sourceRows,
-    correctedRows: result.correctedRows,
-    consolidatedRows: result.consolidatedRows,
-    pendingRows: result.pendingRows,
-    loadable: result.loadable,
-    report: reportPath,
-    correctedCsv: result.loadable ? correctedPath : null,
-  };
-}
-
-export async function importProducts(options: PipelineOptions) {
-  validateVersion(options.version);
-  const inputPath = resolve(
-    options.corrected ?? `data/corrected/productos-${options.version}.csv`,
-  );
-  const reportPath = resolve(
-    options.report ??
-      `data/corrections/productos-${options.version}-report.csv`,
-  );
-  const reportCsv = await readFile(reportPath, 'utf8');
-  const validator = new CatalogImportValidator();
-  validator.validateReport(reportCsv);
-  const { records, reportRows } = validator.validate(
-    await readFile(inputPath, 'utf8'),
-    reportCsv,
-  );
-  const prisma = new PrismaClient();
+async function withImportService<T>(
+  action: (service: CatalogDataImportService) => Promise<T>,
+): Promise<T> {
+  const app = await NestFactory.createApplicationContext(AppModule, {
+    logger: false,
+  });
   try {
-    await prisma.$connect();
-    const result = await new ImportCatalogUseCase(
-      new PrismaCatalogRepository(prisma),
-    ).execute(records);
-    return { version: options.version, reportRows, ...result };
+    return await action(app.get(CatalogDataImportService));
   } finally {
-    await prisma.$disconnect();
+    await app.close();
   }
+}
+
+export function correctProducts(options: PipelineOptions) {
+  // Keep the correction-only command independent from PostgreSQL.
+  const prisma = new PrismaClient();
+  return new CatalogDataImportService(prisma as PrismaService).correct(options);
+}
+
+export function importProducts(options: PipelineOptions) {
+  return withImportService((service) => service.import(options));
+}
+
+export function syncProducts(options: PipelineOptions) {
+  return withImportService((service) => service.synchronize(options));
 }
