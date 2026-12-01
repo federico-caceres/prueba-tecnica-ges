@@ -66,4 +66,24 @@ export class ProductsReadController {
   getById(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.products.getById(id);
   }
+
+  @Get('upc/availability')
+  @Roles(UserRole.admin, UserRole.manager)
+  @ApiOperation({ summary: 'Comprueba si un UPC está disponible.' })
+  @ApiQuery({ name: 'upcCode', required: true, type: String, example: '012345678905' })
+  @ApiQuery({ name: 'excludeProductId', required: false, type: String, format: 'uuid' })
+  @ApiOkResponse({ description: 'Indica si el UPC está disponible.' })
+  @ApiBadRequestResponse({ description: 'El UPC o el identificador de exclusión no son válidos.' })
+  checkUpcAvailability(
+    @Query('upcCode') upcCode?: string,
+    @Query('excludeProductId') excludeProductId?: string,
+  ) {
+    if (!upcCode || !/^\d{12}$/.test(upcCode)) {
+      throw new BadRequestException('upcCode debe contener exactamente 12 dígitos.');
+    }
+    if (excludeProductId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(excludeProductId)) {
+      throw new BadRequestException('excludeProductId debe ser un UUID válido.');
+    }
+    return this.products.isUpcAvailable(upcCode, excludeProductId).then((available) => ({ available }));
+  }
 }

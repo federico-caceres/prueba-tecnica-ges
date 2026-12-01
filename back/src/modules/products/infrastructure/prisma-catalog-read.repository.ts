@@ -102,6 +102,14 @@ export class PrismaCatalogReadRepository {
     return product ? toProductReadView(product) : null;
   }
 
+  async isUpcAvailable(upc: bigint, excludeProductId?: string): Promise<boolean> {
+    const product = await this.prisma.product.findUnique({
+      where: { upc },
+      select: { id: true },
+    });
+    return !product || product.id === excludeProductId;
+  }
+
   findCategories(): Promise<CategoryReadView[]> {
     return this.prisma.category.findMany({
       select: { id: true, code: true, name: true },

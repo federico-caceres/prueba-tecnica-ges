@@ -32,4 +32,26 @@ describe('ProductWriteDto', () => {
 
     expect(errors).toHaveLength(0);
   });
+
+  it('acepta descripciones de hasta 500 caracteres', async () => {
+    const errors = await validate(
+      plainToInstance(ProductWriteDto, {
+        ...validProduct,
+        upcDescription: 'x'.repeat(500),
+      }),
+    );
+
+    expect(errors).toHaveLength(0);
+  });
+
+  it('rechaza descripciones que superan 500 caracteres', async () => {
+    const errors = await validate(
+      plainToInstance(ProductWriteDto, {
+        ...validProduct,
+        upcDescription: 'x'.repeat(501),
+      }),
+    );
+
+    expect(errors.map(({ property }) => property)).toContain('upcDescription');
+  });
 });

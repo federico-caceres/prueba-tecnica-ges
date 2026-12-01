@@ -12,6 +12,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 const trimString = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
 const UTC_ISO_8601 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+export const PRODUCT_DESCRIPTION_MAX_LENGTH = 500;
 
 export class ProductWriteDto {
   @ApiProperty({ example: '<accessToken>', description: 'Token de sesión.' })
@@ -25,10 +26,11 @@ export class ProductWriteDto {
   @Matches(/^\d{12}$/)
   upcCode!: string;
 
-  @ApiProperty({ example: 'Producto de ejemplo' })
+  @ApiProperty({ example: 'Producto de ejemplo', maxLength: PRODUCT_DESCRIPTION_MAX_LENGTH })
   @Transform(trimString)
   @IsString()
   @IsNotEmpty()
+  @MaxLength(PRODUCT_DESCRIPTION_MAX_LENGTH)
   upcDescription!: string;
 
   @ApiProperty({ example: 'BEV', maxLength: 32 })

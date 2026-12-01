@@ -100,10 +100,12 @@ La API escucha en `http://localhost:3000` por defecto. La documentación interac
 |---|---|
 | `GET /auth/login?username=...&password=...` | Login; requiere `X-Jwt-Secret` |
 | `GET /products`, `GET /products/:id` | Admin y manager |
+| `GET /products/upc/availability?upcCode=...&excludeProductId=...` | Admin y manager; disponibilidad UPC, excluye opcionalmente el producto editado |
 | `GET /categories`, `GET /categories/:categoryCode/subcategories` | Admin y manager |
 | `POST /products`, `PUT /products/:id`, `PATCH /products/:id` | Admin |
 | `GET /products/:id/delete`, `DELETE /products/:id` | Admin; token en el cuerpo |
 | `GET /health` | Público; devuelve estado de API y base de datos |
+| `POST /load` | Público; recibe CSV como `multipart/form-data` en el campo `file` y corrige e importa el catálogo |
 
 Las peticiones de login y a las rutas protegidas envían el encabezado `X-Jwt-Secret`; `/health` es público. La API usa exactamente el valor recibido en esa petición para firmar o verificar el JWT; no sustituye el header por una clave de servidor. Para GET de lectura, el token va en `Authorization: Bearer <accessToken>`. En POST, PUT, PATCH y borrado, va en el campo `token` del JSON.
 
@@ -135,3 +137,5 @@ npm run build
 ```
 
 Las pruebas de integración usan PostgreSQL. Inicia el servicio `db` y configura `DATABASE_URL` antes de ejecutarlas.
+
+La descripción del producto admite hasta 500 caracteres; el límite se valida en la API y en PostgreSQL además del Front.

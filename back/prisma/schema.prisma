@@ -40,7 +40,7 @@ model Product {
   id              String   @id @default(uuid()) @db.Uuid
   upc             BigInt   @unique
   upcProvisional  Boolean  @default(false)
-  description     String   @db.Text
+  description     String   @db.VarChar(500)
   subcategoryId   String   @db.Uuid
   sourceId        Int?
   dateAdded       DateTime @db.Timestamptz(3)

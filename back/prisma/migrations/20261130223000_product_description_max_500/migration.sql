@@ -1,0 +1,2 @@
+ALTER TABLE "Product"
+  ALTER COLUMN "description" TYPE VARCHAR(500);

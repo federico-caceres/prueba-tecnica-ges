@@ -16,6 +16,7 @@
 |---|---|---|---|
 | `GET /auth/login?username=...&password=...` | Query: correo en `username`, contraseña en `password`; header `X-Jwt-Secret` | Público (excepto secreto requerido) | `200 { "accessToken": "<jwt>" }` |
 | `GET /products?page=1&pageSize=5` | Header `Authorization: Bearer ...` y `X-Jwt-Secret`; query opcional | admin, manager | `200 { items, page, pageSize, total, totalPages }`; valores predeterminados page 1 y tamaño 5; tamaño máximo 100 |
+| `GET /products/upc/availability?upcCode=012345678905&excludeProductId=<uuid>` | UPC de 12 dígitos; `excludeProductId` opcional para edición; headers de lectura | admin, manager | `200 { "available": true }`; `excludeProductId` no se cuenta como duplicado |
 | `GET /products/:id` | UUID persistido en ruta; headers de lectura | admin, manager | `200` y objeto producto; `404` si no existe |
 | `POST /products` | Producto de escritura y `token` en JSON; `X-Jwt-Secret` | admin | `201` y producto creado |
 | `PUT /products/:id` | Producto completo y `token` en JSON; `X-Jwt-Secret` | admin | `200` y producto actualizado |
@@ -53,6 +54,8 @@ Ejemplo de cuerpo para `POST`, `PUT` o `PATCH` (además del token de transporte)
 ```
 
 `upcCode`, descripción, categoría, subcategoría y ambas fechas deben validarse antes de guardar; `addedBy` y `modifiedBy` conservan los valores recibidos. El token no se persiste. Las rutas PUT y PATCH requieren el mismo conjunto de campos para evitar semánticas divergentes en esta prueba.
+
+La descripción (`upcDescription`) es obligatoria y admite hasta 500 caracteres. El límite se valida en la API y se impone también en PostgreSQL.
 
 ### Producto de lectura
 
