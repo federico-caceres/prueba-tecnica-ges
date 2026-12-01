@@ -66,6 +66,7 @@ Desde `front/`, ejecutar al cerrar la implementación:
 ```powershell
 npm run lint
 npm run build
+npm run test:utc
 ```
 
 La base Front actual no declara suite automatizada de componentes o navegador. Las pruebas de API y backend se ejecutan desde `back/` según su README; la matriz manual anterior cubre los criterios visibles del usuario.

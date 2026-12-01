@@ -40,7 +40,9 @@ Usa las cuentas admin y manager creadas por la carga inicial. Sus credenciales d
 
 ## Formulario de productos
 
-Al completar los 12 dígitos del UPC, el formulario consulta el catálogo y muestra si el código ya existe. Durante la edición permite conservar el UPC del producto actual. La API también valida la unicidad al guardar. Las subcategorías disponibles dependen de la categoría seleccionada.
+Al completar los 12 dígitos del UPC, el formulario consulta un endpoint de disponibilidad y muestra si el código ya existe. Durante la edición excluye el producto actual de esa comprobación. Si la consulta previa no está disponible, permite enviar el formulario y muestra el resultado de la validación definitiva del backend. Las subcategorías disponibles dependen de la categoría seleccionada. La descripción admite hasta 500 caracteres; el formulario muestra el contador y la API y PostgreSQL aplican el mismo máximo.
+
+La fecha de alta se introduce como hora UTC. El selector no convierte a la zona horaria local del navegador; el formulario conserva la hora indicada y envía una fecha ISO 8601 terminada en `Z`.
 
 ## Validación
 
@@ -49,6 +51,7 @@ Desde `front/`:
 ```bash
 npm run lint
 npm run build
+npm run test:utc
 ```
 
 Consulta [la guía de aceptación y configuración](../ia/specs/003-frontend-catalogo/quickstart.md) para los recorridos manuales.
